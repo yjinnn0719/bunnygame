@@ -2,12 +2,12 @@
 const CONFIG = {
     CANVAS_WIDTH: 800,
     CANVAS_HEIGHT: 400,
-    GRAVITY: 0.6,
-    JUMP_FORCE: -12,
-    DOUBLE_JUMP_FORCE: -10,
+    GRAVITY: 0.55,
+    JUMP_FORCE: -13,
+    DOUBLE_JUMP_FORCE: -11,
     SLIDE_DURATION: 500, // ms
     GROUND_Y: 320,
-    INITIAL_SPEED: 3,
+    INITIAL_SPEED: 3.2,
     SPEED_INCREMENT: 0.0005,
     MAX_SPEED: 12,
     OBSTACLE_SPAWN_INTERVAL: 1500, // ms
@@ -30,6 +30,7 @@ let obstaclesDodged = 0;
 let gameSpeed = CONFIG.INITIAL_SPEED;
 let lastObstacleTime = 0;
 let animationId;
+let slideKeyHeld = false;
 
 // ===== 플레이어 클래스 =====
 class Player {
@@ -70,8 +71,8 @@ class Player {
     }
 
     update() {
-        // 슬라이딩 체크
-        if (this.isSliding && Date.now() > this.slideEndTime) {
+        // 슬라이딩 체크: 키를 누르고 있으면 자동으로 일어나지 않음
+        if (this.isSliding && Date.now() > this.slideEndTime && !slideKeyHeld) {
             this.isSliding = false;
         }
 
@@ -84,8 +85,14 @@ class Player {
         if (this.y >= groundY) {
             this.y = groundY;
             this.velocityY = 0;
+            // 착지 시 점프 상태 초기화
             this.isJumping = false;
             this.canDoubleJump = false;
+
+            // 사용자가 화살표 아래를 누르고 있으면 착지 즉시 슬라이드 시작
+            if (slideKeyHeld && !this.isSliding) {
+                this.slide();
+            }
         }
     }
 
@@ -399,6 +406,39 @@ function checkCollision(rect1, rect2) {
         rect1.y + rect1.height > rect2.y;
 }
 
+// ===== 런타임 에러 핸들러 =====
+function initErrorHandler() {
+    // 화면 상단에 에러 배너를 추가
+    const errBanner = document.createElement('div');
+    errBanner.id = 'jsErrorBanner';
+    errBanner.style.position = 'fixed';
+    errBanner.style.left = '0';
+    errBanner.style.right = '0';
+    errBanner.style.top = '0';
+    errBanner.style.background = 'rgba(255,0,0,0.9)';
+    errBanner.style.color = '#fff';
+    errBanner.style.padding = '8px 12px';
+    errBanner.style.fontFamily = 'monospace';
+    errBanner.style.fontSize = '12px';
+    errBanner.style.zIndex = '9999';
+    errBanner.style.display = 'none';
+    document.body.appendChild(errBanner);
+
+    window.addEventListener('error', (ev) => {
+        const msg = ev && ev.message ? ev.message : String(ev);
+        errBanner.textContent = 'Runtime Error: ' + msg;
+        errBanner.style.display = 'block';
+        console.error(ev.error || ev.message || ev);
+    });
+
+    window.addEventListener('unhandledrejection', (ev) => {
+        const reason = ev && ev.reason ? ev.reason : String(ev);
+        errBanner.textContent = 'Unhandled Rejection: ' + reason;
+        errBanner.style.display = 'block';
+        console.error('UnhandledRejection', ev);
+    });
+}
+
 // ===== 장애물 생성 =====
 function spawnObstacle() {
     const now = Date.now();
@@ -522,7 +562,22 @@ document.addEventListener('DOMContentLoaded', () => {
             player.jump();
         } else if (e.code === 'ArrowDown') {
             e.preventDefault();
+            // 키를 누르고 있는 동안 슬라이드 유지
+            slideKeyHeld = true;
             player.slide();
+        }
+    });
+
+    // 키를 떼었을 때 슬라이드 종료
+    document.addEventListener('keyup', (e) => {
+        if (gameState !== GameState.PLAYING) return;
+
+        if (e.code === 'ArrowDown') {
+            e.preventDefault();
+            slideKeyHeld = false;
+            if (player && player.isSliding) {
+                player.isSliding = false;
+            }
         }
     });
 
