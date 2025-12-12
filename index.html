@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐰 Bunny Runner - 토끼 러너 게임</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 게임 헤더 -->
+        <div class="game-header">
+            <h1 class="game-title">🐰 BUNNY RUNNER</h1>
+            <div class="score-board">
+                <div class="score-item">
+                    <span class="label">SCORE</span>
+                    <span class="value" id="currentScore">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="label">BEST</span>
+                    <span class="value" id="bestScore">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 게임 캔버스 -->
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas"></canvas>
+            
+            <!-- 시작 화면 -->
+            <div class="overlay" id="startScreen">
+                <div class="overlay-content">
+                    <h2 class="pixel-text">🐰 BUNNY RUNNER</h2>
+                    <p class="instructions">
+                        <span class="key">SPACE</span> or <span class="key">CLICK</span> to Jump<br>
+                        <span class="key">↓</span> to Slide<br>
+                        Double Jump Available!
+                    </p>
+                    <button class="pixel-button" id="startButton">START GAME</button>
+                    <div class="tips">
+                        <p>🎯 Avoid obstacles to survive!</p>
+                        <p>⚡ Speed increases over time!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 게임 오버 화면 -->
+            <div class="overlay hidden" id="gameOverScreen">
+                <div class="overlay-content">
+                    <h2 class="pixel-text game-over-title">GAME OVER</h2>
+                    <div class="final-score">
+                        <p class="score-label">YOUR SCORE</p>
+                        <p class="score-value" id="finalScore">0</p>
+                    </div>
+                    <div class="stats">
+                        <p>🏆 Best Score: <span id="finalBestScore">0</span></p>
+                        <p>🎯 Obstacles Dodged: <span id="obstaclesDodged">0</span></p>
+                    </div>
+                    <button class="pixel-button" id="restartButton">PLAY AGAIN</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 조작 가이드 -->
+        <div class="controls-guide">
+            <div class="control-item">
+                <span class="control-key">SPACE / CLICK</span>
+                <span class="control-desc">Jump</span>
+            </div>
+            <div class="control-item">
+                <span class="control-key">↓ DOWN</span>
+                <span class="control-desc">Slide</span>
+            </div>
+            <div class="control-item">
+                <span class="control-key">DOUBLE TAP</span>
+                <span class="control-desc">Double Jump</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
